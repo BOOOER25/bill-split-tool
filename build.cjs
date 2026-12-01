@@ -56,7 +56,7 @@ replace(" $('#new-group').innerHTML=icon('plus')+'<span>新建</span>';", ` $('#
   $('#empty-create').onclick=openCreate;return;
  }
  $('.workspace').classList.remove('is-empty');`);
-replace("function closeModal(){$('#backdrop').hidden=true;", "function closeModal(){loadSerial++;bridge.setBackIntercept(false);$('#backdrop').hidden=true;");
+replace("function closeModalView(){$('#backdrop').hidden=true;", "function closeModalView(){loadSerial++;bridge.setBackIntercept(false);$('#backdrop').hidden=true;");
 replace(" modalKind=kind;$('#modal').className=", " bridge.setBackIntercept(true);modalKind=kind;$('#modal').className=");
 const createStart = html.indexOf('function openCreate(){');
 const createEnd = html.indexOf('function renderCreate(){', createStart);
@@ -65,7 +65,7 @@ async function openCreate(){
  const serial=++loadSerial;loadingBills=true;
  showModal('loading',modalHead('读取本地账单')+'<div class="empty">正在读取所有账本最近 200 条支出…</div>');
  try{
-  const result=config.demo?{items:window.BILL_SPLIT_DEMO_BILLS}:await bridge.getLocalBills();
+  const result=await withLoading('正在读取账单…',()=>config.demo?{items:window.BILL_SPLIT_DEMO_BILLS}:bridge.getLocalBills());
   if(serial!==loadSerial||modalKind!=='loading')return;
   sourceBills=result.items;
   if(!sourceBills.length){showModal('empty-bills',modalHead('选择账单')+'<div class="empty">所有账本暂无支出。</div>');return;}
@@ -74,6 +74,7 @@ async function openCreate(){
   renderCreate();
  }catch(error){
   if(serial!==loadSerial)return;
+  if(error.name==='AbortError'){closeModal();return;}
   showModal('load-error',modalHead('读取本地账单')+'<div class="empty">'+esc(error.message)+'</div><div class="modal-foot"><button class="button primary" id="retry-bills">重新读取</button></div>');
   $('#retry-bills').onclick=openCreate;
  }finally{loadingBills=false;}
@@ -91,25 +92,25 @@ replace('${b.date} · ${b.category}</small>', '${esc(b.bookName||"")} · ${esc(b
 replace("b.date+' · '+b.category", "(b.bookName?esc(b.bookName)+' · ':'')+esc(b.date)+' · '+esc(b.category)");
 html=html.replaceAll('${b.date} · ${b.category}', '${b.bookName?b.bookName+" · ":""}${b.date} · ${b.category}');
 html = html.replaceAll('data-check="${b.id}"', 'data-check="${esc(b.id)}"').replaceAll('data-select="${b.id}"', 'data-select="${esc(b.id)}"');
-replace("$('#export-download').onclick=async()=>{try{download(await exportBlob(),exportFileName());notify(exportMode==='image'?'图片已保存':'文字已下载');}catch{notify('生成失败，请重试');}};", `
+replace("$('#export-download').onclick=async()=>{try{await withLoading('正在保存…',async signal=>{const blob=await exportBlob(signal);checkLoading(signal);download(blob,exportFileName());});notify('已发起文件下载');}catch(error){loadingError(error);}};", `
 $('#export-download').onclick=async()=>{
  const button=$('#export-download');button.disabled=true;
  try{
   if(exportMode==='image'&&bridge.platform()!=='browser'){
    if(!bridge.canShareImage()){notify('请长按预览图保存');return;}
-   await bridge.shareImage(buildCanvas(exportScope).toDataURL('image/png'),3);notify('图片已保存');
-  }else{download(await exportBlob(),exportFileName());notify('已发起文件下载');}
- }catch(error){if(error.code!==-1000002)notify(error.message);}finally{button.disabled=false;}
+   await withLoading('正在保存图片…',async signal=>bridge.shareImage(await exportImageData(signal),3),65000);notify('图片已保存');
+  }else{await withLoading('正在保存…',async signal=>{const blob=await exportBlob(signal);checkLoading(signal);download(blob,exportFileName());});notify('已发起文件下载');}
+ }catch(error){loadingError(error);}finally{button.disabled=false;}
 };`);
-replace("const blob=await exportBlob(),file=new File([blob],exportFileName(),{type:blob.type});", `
+replace("const blob=await withLoading('正在生成分享内容…',signal=>exportBlob(signal)),file=new File([blob],exportFileName(),{type:blob.type});", `
 if(exportMode==='image'&&bridge.platform()!=='browser'){
  if(!bridge.canShareImage()){notify('请长按预览图保存或发送');return;}
  showShareTargets();return;
 }
 if(exportMode==='text'&&bridge.platform()!=='browser'){$('#export-copy').click();return;}
-const blob=await exportBlob(),file=new File([blob],exportFileName(),{type:blob.type});`);
+const blob=await withLoading('正在生成分享内容…',signal=>exportBlob(signal)),file=new File([blob],exportFileName(),{type:blob.type});`);
 replace("else{download(blob,exportFileName());notify('文件已保存，可选择文件发送给对方');}", "else{download(blob,exportFileName());notify('已发起下载，可选择文件发送给对方');}");
-replace("if(exportMode==='image'){exportCanvas=buildCanvas(exportScope);$('#export-preview').appendChild(exportCanvas);}", `if(exportMode==='image'){exportCanvas=buildCanvas(exportScope);const img=new Image();img.alt='账单图片预览';img.src=exportCanvas.toDataURL('image/png');$('#export-preview').appendChild(img);}`);
+replace("exportCanvas=buildCanvas(exportScope);$('#export-preview').appendChild(exportCanvas);", `const data=await exportImageData(signal);const img=new Image();img.alt='账单图片预览';img.src=data;await img.decode();checkLoading(signal);if(serial===exportRenderSerial&&modalKind==='export')$('#export-preview').appendChild(img);`);
 replace("$('#reset-demo').onclick=()=>{checkpoint();state=defaults();current='rain';tab='bills';settledOpen=true;persist();render();notify('已恢复模拟数据',true);};", `
 $('#history-open').onclick=openHistory;
 $('#reset-demo').onclick=()=>{
@@ -127,9 +128,9 @@ function showShareTargets(){
  el.querySelectorAll('[data-share-target]').forEach(button=>button.onclick=async()=>{
   el.querySelectorAll('button').forEach(b=>b.disabled=true);$('#export-download').disabled=true;$('#export-share').disabled=true;
   try{
-   await bridge.shareImage(buildCanvas(exportScope).toDataURL('image/png'),Number(button.dataset.shareTarget));
+   await withLoading('正在打开分享…',async signal=>bridge.shareImage(await exportImageData(signal),Number(button.dataset.shareTarget)),65000);
    notify(Number(button.dataset.shareTarget)===3?'图片已保存':'已分享');
-  }catch(error){if(error.code!==-1000002)notify(error.message);}
+  }catch(error){loadingError(error);}
   finally{el.remove();$('#export-download')?.removeAttribute('disabled');$('#export-share')?.removeAttribute('disabled');}
  });
 }
