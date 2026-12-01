@@ -43,15 +43,8 @@
   };
  });
  window.BILL_SPLIT_CONFIG=Object.freeze({...window.BILL_SPLIT_CONFIG,storageKey:'miaomiao-bill-split-demo-v1',demo:true});
- window.callNative={
-  evaluateJsToNative(raw){
-   const message=JSON.parse(raw);
-   if(message.action==='getLocalBills')setTimeout(()=>window.onSuccessCallback(JSON.stringify({
-    action:message.action,requestId:message.requestId,data:{
-     items:demoBills
-    }
-   })),80);
-   else if(message.action==='shareImg')setTimeout(()=>window.onSuccessCallback(JSON.stringify({action:message.action,requestId:message.requestId,data:{code:-1000002,msg:'模拟模式不调用系统分享'}})),100);
-  }
- };
+ window.BILL_SPLIT_DEMO_BILLS=demoBills.map(item=>({
+  ...item,id:'bill:'+encodeURIComponent(item.bookId)+':'+encodeURIComponent(item.id),
+  sourceId:item.id,type:item.icon
+ }));
 })();

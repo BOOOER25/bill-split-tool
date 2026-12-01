@@ -3,7 +3,7 @@
 选择消费，按人数或百分比分摊，记录付款并导出总账单、个人账单。所有操作界面均为 H5，Android 和 iOS 共用同一套页面。
 
 - [在线模拟预览](https://boooer25.github.io/bill-split-tool/)：使用明确标识的模拟账单，浏览器直接体验。
-- [App 全屏模拟预览](https://boooer25.github.io/bill-split-tool/dist/?titleBar=0&statusHeight=statusHeight)：同样提供所有账本的 200 条模拟账单，供客户端内预览。
+- [App 全屏模拟预览](https://boooer25.github.io/bill-split-tool/dist/?titleBar=0&statusHeight=statusHeight&v=20261201-inline200)：页面内置所有账本的 200 条模拟账单，直接读取本地示例，不经过客户端账单桥接；版本参数用于刷新旧页面缓存。
 - [服务端部署包](分摊算账-服务端部署包.zip)
 - [Android 交互说明包](分摊算账-Android接入包.zip)
 - [iOS 交互说明包](分摊算账-iOS接入包.zip)
