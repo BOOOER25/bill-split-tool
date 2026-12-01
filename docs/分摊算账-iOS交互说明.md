@@ -81,6 +81,10 @@ window.webkit.messageHandlers.evaluateJsToNative.postMessage(JSON.stringify({
 
 ## 返回处理
 
+本页面已自带 H5 标题栏。普通 WebView 入口在 URL 的 `#fragment` 之前配置 `titleBar=0&statusHeight=statusHeight`，由客户端隐藏原生导航栏并替换状态栏物理像素高度。H5 除以 `devicePixelRatio` 换成 CSS 像素后，与 `env(safe-area-inset-top)` 取较大值，底部使用系统安全区。该配置不隐藏系统时间、电量，不新增原生页面；目标 App 版本需真机验证。
+
+H5 左上角返回在个人明细中先回总账单，根页面调用现有 `close` action（不等待离页回调）；网页弹窗仍按下述返回拦截约定处理。
+
 H5 打开弹窗时发送：
 
 ```json
