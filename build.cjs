@@ -28,7 +28,7 @@ replace('<title>分摊算账</title>', `<title>分摊算账</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <script src="./config.js"></script>
 <script src="./native-bridge.js"></script>`);
-replace('<button class="button small" id="reset-demo">重置数据</button>', '<button class="button small" id="history-open">历史分摊</button><button class="button small" id="reset-demo" hidden>重置模拟</button>');
+replace('<button class="more-menu-item" role="menuitem" id="reset-demo">重置数据</button>', '<button class="more-menu-item" role="menuitem" id="reset-demo" hidden>重置模拟</button><button class="more-menu-item" role="menuitem" id="history-open">历史分摊</button>');
 replace('<div class="workspace">', '<div id="storage-status" role="alert" hidden></div><div class="workspace">');
 replace('function persist(){try{localStorage.setItem(\'together-split-v1\',JSON.stringify(state));}catch{}}', `
 function renderStorageStatus(){
@@ -48,8 +48,8 @@ function persist(){
 replace("state=clone(undoSnapshot);persist();render();undoSnapshot=null;", "state=clone(undoSnapshot.state);book=clone(undoSnapshot.book);current='all';persist();render();undoSnapshot=null;");
 replace('function checkpoint(){undoSnapshot=clone(state);}', 'function checkpoint(){undoSnapshot={state:clone(state),book:clone(book)};}');
 replace("function notify(message,undo=false){", "function notify(message,undo=false){if(storageMessage&&message.startsWith('已'))message='本次修改尚未保存，请查看页面提示';");
-replace(" $('#new-group').innerHTML=icon('plus')+'新建分摊';", ` $('#new-group').innerHTML=icon('plus')+'新建分摊';
- renderStorageStatus();$('#reset-demo').hidden=!config.demo;$('#export-open').hidden=!state.id;
+replace(" $('#new-group').innerHTML=icon('plus')+'<span>新建</span>';", ` $('#new-group').innerHTML=icon('plus')+'<span>新建</span>';
+ renderStorageStatus();$('#reset-demo').hidden=!config.demo;$('#export-open').hidden=!state.id;$('.page-head').hidden=!state.id;
  if(!state.id){
   $('#group-title').textContent='分摊算账';$('#sidebar').innerHTML='';$('.workspace').classList.add('is-empty');
   $('#main').innerHTML='<section class="summary empty-start"><h2>新建一份分摊</h2><p>从所有账本最近 200 条支出中选择几笔，计算每个人应付的金额。</p><button class="button primary" id="empty-create">选择账单</button></section>';
@@ -142,7 +142,7 @@ replace('</head>', `<style>
 .history-item span,.source-caption{color:var(--muted);font-size:12px}
 .export-preview img{display:block;width:100%;max-width:540px;height:auto;margin:auto;user-select:auto;-webkit-touch-callout:default}
 .native-share-targets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
-@media(max-width:600px){#history-open{font-size:11px;padding:7px 4px}.history-item{flex-direction:column;gap:7px}}
+@media(max-width:600px){.history-item{flex-direction:column;gap:7px}}
 </style></head>`);
 replace("render();\n})();", "render();\nopenCreate();\n})();");
 const dist = path.join(root, 'dist');
