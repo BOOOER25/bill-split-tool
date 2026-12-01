@@ -83,7 +83,7 @@ window.webkit.messageHandlers.evaluateJsToNative.postMessage(JSON.stringify({
 
 本页面已自带 H5 标题栏。普通 WebView 入口在 URL 的 `#fragment` 之前配置 `titleBar=0&statusHeight=statusHeight`，由客户端隐藏原生导航栏并替换状态栏物理像素高度。H5 除以 `devicePixelRatio` 换成 CSS 像素后，与 `env(safe-area-inset-top)` 取较大值，底部使用系统安全区。该配置不隐藏系统时间、电量，不新增原生页面；目标 App 版本需真机验证。
 
-H5 左上角返回在个人明细中先回总账单，根页面调用现有 `close` action（不等待离页回调）；网页弹窗仍按下述返回拦截约定处理。
+H5 左上角门按钮始终关闭整个页面：先解除返回拦截，再调用现有 `close` action，不等待离页回调。个人明细也直接关闭，不先回总账单。网页弹窗仍按下述返回拦截约定处理。
 
 H5 打开弹窗时发送：
 
@@ -97,7 +97,7 @@ H5 打开弹窗时发送：
 {"action":"backIntercept","requestId":"0"}
 ```
 
-经 `evaluateNativeToJSUnCallback` 到 H5。iOS 此时已清除本次拦截；H5 关闭弹窗并发送 `intercept:false`，后续重新打开弹窗时重新开启。页面不等待 `close`/`goBack` 的离页回调确认关闭结果。
+经 `evaluateNativeToJSUnCallback` 到 H5。iOS 此时已清除本次拦截；普通弹窗关闭并发送 `intercept:false`。编辑小票时返回到小票预览并重新开启拦截，继续支持分享。页面不等待 `close`/`goBack` 的离页回调确认关闭结果。
 
 ## 数据存储与联调
 
