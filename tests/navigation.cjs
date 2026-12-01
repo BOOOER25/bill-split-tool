@@ -45,7 +45,7 @@ const base = process.env.BILL_SPLIT_TEST_URL || 'http://127.0.0.1:8793';
     await page.locator('#draft-next').click();
     await page.locator('#draft-next').click();
     await page.locator('[data-person="m1"]').click();
-    await page.locator('#page-back').click();
+    await page.locator('[data-person="all"]').click();
     assert.equal(await page.locator('[data-person="all"]').getAttribute('aria-current'), 'page');
     for (const viewport of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 430, height: 932 }, { width: 1280, height: 900 }]) {
       await page.setViewportSize(viewport);
