@@ -206,4 +206,8 @@ fs.writeFileSync(path.join(root, 'dev/index.html'), demoHtml);
 fs.writeFileSync(path.join(root, 'index.html'), demoHtml.replaceAll('../config.js', './config.js').replaceAll('../native-bridge.js', './native-bridge.js'));
 for (const file of ['config.js', 'native-bridge.js']) fs.copyFileSync(path.join(dist, file), path.join(root, file));
 fs.copyFileSync(path.join(root, 'dev/demo-bridge.js'), path.join(root, 'demo-bridge.js'));
-console.log('Built dist/ (production) and dev/ (isolated demo).');
+if (process.argv.includes('--github-demo')) {
+  fs.writeFileSync(path.join(dist, 'index.html'), demoHtml.replaceAll('../config.js', './config.js').replaceAll('../native-bridge.js', './native-bridge.js'));
+  fs.writeFileSync(path.join(dist, 'demo-bridge.js'), mock);
+}
+console.log(process.argv.includes('--github-demo') ? 'Built GitHub previews with 200 demo bills, including /dist/.' : 'Built dist/ (production) and dev/ (isolated demo).');
